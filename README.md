@@ -314,3 +314,157 @@ The application provides single-ticket and batch prediction, category and priori
 All six automated API tests passed successfully.
 
 **Assignment:** Week 3 – Day 5 – Second Half – Task 2: FastAPI Endpoint and Demo.
+
+## 13. Demo and API Verification
+
+Use this checklist for the five-minute assignment demonstration.
+
+### A. Start the API
+
+In PowerShell, from the project root:
+
+```powershell
+.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload
+```
+
+Keep this terminal running. Use a second PowerShell terminal for the requests below.
+
+### B. Verify API health
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -Method Get
+```
+
+Expected: a healthy status and confirmation that the models are loaded.
+
+### C. Predict one support ticket
+
+```powershell
+$body = @{
+    text = "I was charged twice for my subscription"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/predict" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+The response contains `category`, `priority`, and `confidence`. Exact prediction values are produced by the trained models and may differ from illustrative values in the assignment brief.
+
+### D. Verify empty-text validation
+
+```powershell
+$body = @{
+    text = ""
+} | ConvertTo-Json
+
+try {
+    Invoke-RestMethod `
+        -Uri "http://127.0.0.1:8000/predict" `
+        -Method Post `
+        -ContentType "application/json" `
+        -Body $body
+}
+catch {
+    Write-Host "Expected validation response:"
+    Write-Host $_.ErrorDetails.Message
+}
+```
+
+Expected HTTP status: `422 Unprocessable Entity`.
+
+### E. Predict multiple tickets (bonus)
+
+```powershell
+$body = @{
+    tickets = @(
+        @{ text = "I was charged twice for my subscription" },
+        @{ text = "I cannot log into my account" },
+        @{ text = "My order has not arrived yet" },
+        @{ text = "The application keeps crashing" }
+    )
+} | ConvertTo-Json -Depth 5
+
+$response = Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/predict-batch" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+
+$response | ConvertTo-Json -Depth 5
+```
+
+Expected: a `predictions` list containing one result per ticket and a `total` count.
+
+### F. Run the automated tests
+
+```powershell
+python -m pytest -v
+```
+
+Latest verified test result:
+
+```text
+6 passed, 1 warning
+```
+
+The six tests cover the health endpoint, valid prediction, empty text, whitespace-only text, batch prediction, and missing text. The reported Starlette deprecation warning did not cause a test failure.
+
+### Five-minute presentation outline
+
+| Time | Demonstration |
+|---|---|
+| 0:00–0:45 | Introduce the project and show its structure and model artifact |
+| 0:45–1:30 | Explain FastAPI, Pydantic validation, and startup model loading |
+| 1:30–2:30 | Demonstrate `GET /health` and `POST /predict` |
+| 2:30–3:15 | Demonstrate empty input returning HTTP 422 |
+| 3:15–4:00 | Demonstrate the bonus `POST /predict-batch` |
+| 4:00–4:40 | Show the six passing automated tests |
+| 4:40–5:00 | Show the GitHub repository and summarize the implementation |
+
+## 14. GitHub Pull Request Workflow
+
+Use a feature branch and Pull Request for review before merging into `main`.
+
+Create the feature branch:
+
+```powershell
+git switch -c feature/fastapi-demo
+```
+
+After saving a meaningful README or demo-documentation change:
+
+```powershell
+git add README.md
+git commit -m "Add API demo and verification documentation"
+git push -u origin feature/fastapi-demo
+```
+
+On GitHub, create a Pull Request with:
+
+- **Base:** `main`
+- **Compare:** `feature/fastapi-demo`
+- **Suggested title:** `FastAPI Support Ticket Classifier - API Demo`
+
+Request review, address review comments, and merge only after approval. The Pull Request and merge are workflow steps and are not claimed as completed here.
+
+Repository: https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier
+
+## 15. Submission Checklist
+
+- [x] `POST /predict` returns category, priority, and confidence.
+- [x] Models load once during application startup.
+- [x] Pydantic rejects empty and whitespace-only text with HTTP 422.
+- [x] `GET /health` is implemented.
+- [x] Automated tests using FastAPI TestClient are included.
+- [x] Six automated tests passed in the latest reported run.
+- [x] Bonus `POST /predict-batch` is implemented and tested.
+- [x] README includes setup instructions and API examples.
+- [ ] Create and push the feature branch.
+- [ ] Open a Pull Request and obtain review.
+- [ ] Merge the approved Pull Request.
+- [ ] Deliver the five-minute demo.
+
