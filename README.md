@@ -496,11 +496,12 @@ https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-
 -   [x] Local `main` branch synchronized with `origin/main`.
 -   [x] Health, single prediction, and batch prediction demonstrated in
     Swagger UI.
--   [ ] Deliver the five-minute presentation to the trainer.
 
-**Presentation status:** The API demonstrations and five-minute
-presentation outline are documented above. Mark the final item complete
-only after you have actually delivered the presentation to your trainer.
+## Project Demonstration Video
+
+Watch the complete FastAPI Support Ticket Classifier demonstration:
+
+[Watch FastAPI Screen Demo](Week3_Day5_FastAPI_Screen_Demo.mp4)
 
 **Pull Request:**
 https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier/pull/1
