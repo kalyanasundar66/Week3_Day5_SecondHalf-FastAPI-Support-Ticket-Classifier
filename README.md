@@ -1,155 +1,122 @@
 # FastAPI Support Ticket Classifier
 
-A machine learning API that classifies customer support tickets by
-category and priority using trained Scikit-learn models, FastAPI, and
-Pydantic.
+A machine-learning REST API that classifies customer support tickets by
+**category** and **priority**. The service uses trained Scikit-learn
+models, FastAPI, Pydantic validation, and automated tests.
 
-## 1. Project Overview
+## 1. Features
 
-This project serves the trained support ticket classification models
-through a REST API.
+-   Single-ticket prediction with `POST /predict`
+-   Batch prediction with `POST /predict-batch`
+-   Health monitoring with `GET /health`
+-   Category, priority, and category-confidence output
+-   Pydantic request validation (empty and whitespace-only text are
+    rejected)
+-   Models loaded once during application startup
+-   Automated API tests using FastAPI `TestClient` and Pytest
+-   Interactive API documentation through Swagger UI
 
-The API supports:
+## 2. Technologies
 
--   Single ticket prediction.
--   Category prediction.
--   Priority prediction.
--   Category confidence score.
--   Health monitoring.
--   Batch ticket prediction.
--   Input validation using Pydantic.
--   Automated API testing using FastAPI TestClient.
+-   Python 3.14.10 (the version used for the recorded test run)
+-   FastAPI and Uvicorn
+-   Scikit-learn and Joblib
+-   NumPy and Pydantic
+-   Pytest and HTTPX
 
-## 2. Technologies Used
+Use a Python version supported by the package versions in
+`requirements.txt` if setting up the project on another machine.
 
--   Python 3.14.10
--   FastAPI
--   Uvicorn
--   Scikit-learn
--   Joblib
--   NumPy
--   Pydantic
--   Pytest
--   HTTPX
-
-## 3. Project Structure
+## 3. Project structure
 
 ``` text
 FastAPI_Support_Ticket_Classifier/
-│
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
 │   ├── schemas.py
 │   └── services/
-│       └── __init__.py
-│
 ├── models/
 │   └── baseline_models.joblib
-│
+├── results/
 ├── tests/
 │   └── test_api.py
-│
-├── results/
-│
 ├── .gitignore
 ├── requirements.txt
-└── README.md
+├── README.md
+└── Week3_Day5_FastAPI_Screen_Demo.mp4
 ```
 
-## 4. Trained Models
+The `baseline_models.joblib` artifact contains the trained category and
+priority models reused from Task 1. The application loads the models
+during startup using FastAPI's lifespan mechanism rather than reloading
+them for each request.
 
-The project reuses the trained baseline models from Task 1.
+## 4. Installation (Windows PowerShell)
 
-The file `models/baseline_models.joblib` contains:
-
-  Model            Purpose
-  ---------------- ------------------------------
-  Category model   Predicts the ticket category
-  Priority model   Predicts the ticket priority
-
-The models are loaded once during FastAPI application startup using the
-lifespan mechanism.
-
-They are not reloaded for every prediction request.
-
-## 5. API Endpoints
-
-  Method   Endpoint           Description
-  -------- ------------------ -----------------------------------
-  GET      `/health`          Checks API and model availability
-  POST     `/predict`         Predicts one support ticket
-  POST     `/predict-batch`   Predicts multiple tickets
-
-Interactive API documentation is available at `/docs`.
-
-## 6. Installation and Setup
-
-### Step 1: Clone the repository
+### Clone the repository
 
 ``` powershell
 git clone https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier.git
-
 cd Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier
 ```
 
-### Step 2: Create a virtual environment
+### Create and activate a virtual environment
 
 ``` powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-### Step 3: Activate the environment
+If PowerShell blocks script activation, use this for the current
+terminal session:
 
 ``` powershell
-.venv\Scripts\Activate.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install dependencies
+### Install dependencies
 
 ``` powershell
 python -m pip install --upgrade pip
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-## 7. Run the FastAPI Application
+## 5. Run the API
 
-Start the server:
+From the project root, with the virtual environment activated:
 
 ``` powershell
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
-Application URL:
+The local service is available at:
 
-``` text
-http://127.0.0.1:8000
+-   API base URL: `http://127.0.0.1:8000`
+-   Swagger UI: `http://127.0.0.1:8000/docs`
+-   Health check: `http://127.0.0.1:8000/health`
+
+Keep the server terminal running while testing the endpoints. Press
+`Ctrl+C` to stop the server.
+
+## 6. API endpoints
+
+  Method   Endpoint           Purpose
+  -------- ------------------ --------------------------------------------------
+  `GET`    `/health`          Reports API health and whether models are loaded
+  `POST`   `/predict`         Predicts one ticket's category and priority
+  `POST`   `/predict-batch`   Predicts multiple tickets
+
+### Health check
+
+PowerShell:
+
+``` powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -Method Get
 ```
 
-Swagger documentation:
-
-``` text
-http://127.0.0.1:8000/docs
-```
-
-Health endpoint:
-
-``` text
-http://127.0.0.1:8000/health
-```
-
-## 8. API Usage Examples
-
-### A. Health Check
-
-Request:
-
-``` bash
-curl http://127.0.0.1:8000/health
-```
-
-Example response:
+Recorded response:
 
 ``` json
 {
@@ -158,199 +125,17 @@ Example response:
 }
 ```
 
-### B. Single Ticket Prediction
+### Single-ticket prediction
 
-Request:
-
-``` bash
-curl -X POST "http://127.0.0.1:8000/predict" \
--H "Content-Type: application/json" \
--d '{"text": "I was charged twice for my subscription"}'
-```
-
-Actual example response from this project:
+Request body:
 
 ``` json
 {
-  "category": "Billing",
-  "priority": "Low",
-  "confidence": 0.3006
+  "text": "I was charged twice for my subscription"
 }
 ```
 
-The confidence represents the maximum predicted category probability. It
-is not a separately calibrated confidence score.
-
-### C. Empty Input Validation
-
-Request:
-
-``` bash
-curl -X POST "http://127.0.0.1:8000/predict" \
--H "Content-Type: application/json" \
--d '{"text": ""}'
-```
-
-Expected HTTP status:
-
-``` text
-422 Unprocessable Entity
-```
-
-Empty or whitespace-only ticket text is rejected by Pydantic validation.
-
-### D. Batch Prediction
-
-Request:
-
-``` bash
-curl -X POST "http://127.0.0.1:8000/predict-batch" \
--H "Content-Type: application/json" \
--d '{
-  "tickets": [
-    {"text": "I was charged twice for my subscription"},
-    {"text": "I cannot log into my account"},
-    {"text": "My order has not arrived yet"},
-    {"text": "The application keeps crashing"}
-  ]
-}'
-```
-
-Actual prediction results:
-
-  Ticket                 Category            Priority     Confidence
-  ---------------------- ------------------- ---------- ------------
-  Charged twice          Billing             Low              0.3006
-  Cannot log in          Account Access      Low              0.3248
-  Order not arrived      Shipping            Low              0.2724
-  Application crashing   Technical Support   Low              0.2870
-
-The batch endpoint returns a list of predictions and the total number of
-processed tickets.
-
-## 9. Automated Testing
-
-The API is tested using FastAPI TestClient and Pytest.
-
-Run the tests:
-
-``` powershell
-python -m pytest -v
-```
-
-### Test Cases
-
-  Test                             Purpose
-  -------------------------------- ------------------------------------
-  `test_health_endpoint`           Checks API health
-  `test_predict_valid_ticket`      Checks valid prediction
-  `test_predict_empty_text`        Checks empty text validation
-  `test_predict_whitespace_text`   Checks whitespace validation
-  `test_predict_batch`             Checks multiple ticket predictions
-  `test_predict_missing_text`      Checks missing input validation
-
-### Test Results
-
-``` text
-========================== test session starts ===========================
-
-tests/test_api.py::test_health_endpoint PASSED
-tests/test_api.py::test_predict_valid_ticket PASSED
-tests/test_api.py::test_predict_empty_text PASSED
-tests/test_api.py::test_predict_whitespace_text PASSED
-tests/test_api.py::test_predict_batch PASSED
-tests/test_api.py::test_predict_missing_text PASSED
-
-====================== 6 passed, 1 warning ======================
-```
-
-All six automated tests passed.
-
-A Starlette deprecation warning was reported by the installed TestClient
-dependency combination. It did not affect test execution.
-
-## 10. Model Serving Architecture
-
-``` text
-             Client / User
-                   |
-                   v
-              FastAPI API
-                   |
-          Pydantic Validation
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-      /predict         /predict-batch
-          |                 |
-          +--------+--------+
-                   |
-                   v
-          Loaded ML Models
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-     Category Model    Priority Model
-          |                 |
-          +--------+--------+
-                   |
-                   v
-          Prediction Response
-```
-
-## 11. Key Concepts Demonstrated
-
--   Machine learning model serving.
--   REST API development using FastAPI.
--   Pydantic request validation.
--   Model loading during application startup.
--   Category and priority prediction.
--   Prediction confidence calculation.
--   Batch inference.
--   Automated API testing using TestClient.
--   API documentation using Swagger UI.
-
-## 12. Conclusion
-
-Successfully developed a FastAPI-based support ticket classification
-service using trained machine learning models.
-
-The application provides single-ticket and batch prediction, category
-and priority classification, confidence scores, health monitoring, and
-Pydantic input validation.
-
-All six automated API tests passed successfully.
-
-**Assignment:** Week 3 -- Day 5 -- Second Half -- Task 2: FastAPI
-Endpoint and Demo.
-
-## 13. Demo and API Verification
-
-Use this checklist for the five-minute assignment demonstration.
-
-### A. Start the API
-
-In PowerShell, from the project root:
-
-``` powershell
-.venv\Scripts\Activate.ps1
-uvicorn app.main:app --reload
-```
-
-Keep this terminal running. Use a second PowerShell terminal for the
-requests below.
-
-### B. Verify API health
-
-``` powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -Method Get
-```
-
-Expected: a healthy status and confirmation that the models are loaded.
-
-### C. Predict one support ticket
+PowerShell:
 
 ``` powershell
 $body = @{
@@ -364,33 +149,51 @@ Invoke-RestMethod `
     -Body $body
 ```
 
-The response contains `category`, `priority`, and `confidence`. Exact
-prediction values are produced by the trained models and may differ from
-illustrative values in the assignment brief.
+Recorded response from the local model:
 
-### D. Verify empty-text validation
-
-``` powershell
-$body = @{
-    text = ""
-} | ConvertTo-Json
-
-try {
-    Invoke-RestMethod `
-        -Uri "http://127.0.0.1:8000/predict" `
-        -Method Post `
-        -ContentType "application/json" `
-        -Body $body
-}
-catch {
-    Write-Host "Expected validation response:"
-    Write-Host $_.ErrorDetails.Message
+``` json
+{
+  "category": "Billing",
+  "priority": "Low",
+  "confidence": 0.3006
 }
 ```
 
-Expected HTTP status: `422 Unprocessable Entity`.
+Prediction values are produced by the trained models and can differ for
+other inputs or model versions. The `confidence` field represents the
+maximum predicted category probability; it is not a separately
+calibrated confidence score.
 
-### E. Predict multiple tickets (bonus)
+### Input validation
+
+An empty or whitespace-only `text` value is rejected with HTTP
+`422 Unprocessable Entity`. A missing `text` field is also covered by
+the automated tests.
+
+Example request body:
+
+``` json
+{
+  "text": ""
+}
+```
+
+### Batch prediction (bonus)
+
+Request body:
+
+``` json
+{
+  "tickets": [
+    {"text": "I was charged twice for my subscription"},
+    {"text": "I cannot log into my account"},
+    {"text": "My order has not arrived yet"},
+    {"text": "The application keeps crashing"}
+  ]
+}
+```
+
+PowerShell:
 
 ``` powershell
 $body = @{
@@ -411,97 +214,99 @@ $response = Invoke-RestMethod `
 $response | ConvertTo-Json -Depth 5
 ```
 
-Expected: a `predictions` list containing one result per ticket and a
-`total` count.
+The endpoint returns a prediction for each ticket and a total count. The
+following are the recorded results from the four-ticket Swagger test:
 
-### F. Run the automated tests
+  Ticket                 Category            Priority     Confidence
+  ---------------------- ------------------- ---------- ------------
+  Charged twice          Billing             Low              0.3006
+  Cannot log in          Account Access      Low              0.3248
+  Order not arrived      Shipping            Low              0.2724
+  Application crashing   Technical Support   Low              0.2870
+
+## 7. Run automated tests
+
+Run from the project root in a second PowerShell terminal (or stop the
+server first if needed):
 
 ``` powershell
-python -m pytest -v
+python -m pytest tests/ -v
 ```
 
-Latest verified test result:
+The recorded test run completed successfully:
 
 ``` text
+tests/test_api.py::test_health_endpoint PASSED
+tests/test_api.py::test_predict_valid_ticket PASSED
+tests/test_api.py::test_predict_empty_text PASSED
+tests/test_api.py::test_predict_whitespace_text PASSED
+tests/test_api.py::test_predict_batch PASSED
+tests/test_api.py::test_predict_missing_text PASSED
+
 6 passed, 1 warning
 ```
 
-The six tests cover the health endpoint, valid prediction, empty text,
-whitespace-only text, batch prediction, and missing text. The reported
-Starlette deprecation warning did not cause a test failure.
+The six tests cover health, valid single prediction, empty input,
+whitespace-only input, batch prediction, and missing input. The recorded
+run emitted a Starlette deprecation warning related to the installed
+TestClient dependency combination; it did not cause a test failure.
 
-### Five-minute presentation outline
+## 8. Model-serving flow
 
-  -----------------------------------------------------------------------
-  Time                                Demonstration
-  ----------------------------------- -----------------------------------
-  0:00--0:45                          Introduce the project and show its
-                                      structure and model artifact
+1.  A client sends a request to the FastAPI application.
+2.  Pydantic validates the request body.
+3.  The application uses the models loaded during startup.
+4.  The category and priority models generate predictions.
+5.  The API returns the prediction result(s) as JSON.
 
-  0:45--1:30                          Explain FastAPI, Pydantic
-                                      validation, and startup model
-                                      loading
+## 9. Concepts demonstrated
 
-  1:30--2:30                          Demonstrate `GET /health` and
-                                      `POST /predict`
+-   Machine-learning model serving
+-   REST API development with FastAPI
+-   Request validation with Pydantic
+-   Application startup and model lifecycle
+-   Single and batch inference
+-   Health checks
+-   Automated endpoint testing with `TestClient`
+-   Interactive API documentation with Swagger UI
 
-  2:30--3:15                          Demonstrate empty input returning
-                                      HTTP 422
+## 10. Pull request and GitHub status
 
-  3:15--4:00                          Demonstrate the bonus
-                                      `POST /predict-batch`
-
-  4:00--4:40                          Show the six passing automated
-                                      tests
-
-  4:40--5:00                          Show the GitHub repository and
-                                      summarize the implementation
-  -----------------------------------------------------------------------
-
-## 14. GitHub Pull Request Workflow and Status
-
-The feature branch `feature/fastapi-demo` was pushed to GitHub and Pull
-Request #1 was created.
-
--   **Pull Request:** [FastAPI Support Ticket Classifier - API
+-   Repository: [Week3 Day5 Second Half -- FastAPI Support Ticket
+    Classifier](https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier)
+-   Pull Request: [PR #1 -- FastAPI Support Ticket Classifier API
     Demo](https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier/pull/1)
--   **Base branch:** `main`
--   **Source branch:** `feature/fastapi-demo`
--   **Merge status:** Successfully merged into `main`.
--   **Local synchronization:** The local `main` branch was pulled from
-    `origin/main` successfully.
+-   Feature branch: `feature/fastapi-demo`
+-   Target branch: `main`
+-   Status: PR #1 was merged into `main`; local `main` was synchronized
+    with `origin/main`.
 
-The merge is confirmed by the GitHub screenshot showing "Pull request
-successfully merged and closed." A separate reviewer approval is not
-documented in this README.
+A merged pull request is documented here; this README does not claim a
+separate reviewer approval.
 
-Repository:
-https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier
+## 11. Demonstration video
 
-## 15. Final Submission Checklist
+The project demonstration video is included in the repository root:
+
+[Watch the FastAPI Screen Demo](Week3_Day5_FastAPI_Screen_Demo.mp4)
+
+The video is a project walkthrough covering the API, endpoints,
+validation, tests, and repository.
+
+## 12. Assignment completion checklist
 
 -   [x] `POST /predict` accepts ticket text and returns category,
     priority, and confidence.
--   [x] Category and priority models load once during application
-    startup.
--   [x] Pydantic validates input; empty and whitespace-only text return
-    HTTP 422.
--   [x] `GET /health` is implemented and verified.
--   [x] FastAPI TestClient tests are included.
--   [x] All six automated tests passed.
--   [x] README includes setup instructions and API request examples.
+-   [x] Models are loaded once during application startup.
+-   [x] Pydantic validates input; empty and whitespace-only text are
+    rejected.
+-   [x] `GET /health` is implemented and tested.
+-   [x] At least four automated tests are included; six tests passed in
+    the recorded run.
+-   [x] README includes setup instructions and API examples.
 -   [x] Bonus `POST /predict-batch` is implemented and tested.
--   [x] Feature branch pushed to GitHub.
--   [x] Pull Request #1 merged into `main`.
--   [x] Local `main` branch synchronized with `origin/main`.
--   [x] Health, single prediction, and batch prediction demonstrated in
-    Swagger UI.
+-   [x] Pull Request #1 was merged into `main`.
+-   [x] Demonstration video is included in the repository.
 
-## Project Demonstration Video
-
-Watch the complete FastAPI Support Ticket Classifier demonstration:
-
-[Watch FastAPI Screen Demo](Week3_Day5_FastAPI_Screen_Demo.mp4)
-
-**Pull Request:**
-https://github.com/kalyanasundar66/Week3_Day5_SecondHalf-FastAPI-Support-Ticket-Classifier/pull/1
+**Assignment:** Week 3 -- Day 5 -- Second Half -- Task 2: FastAPI
+Endpoint and Demo.
